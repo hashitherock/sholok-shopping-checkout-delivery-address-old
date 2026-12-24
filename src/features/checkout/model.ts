@@ -108,7 +108,22 @@ export function isAddress(value:unknown):value is Address {
  return Object.keys(blankAddress).every(key=>typeof record[key]==='string'||(key==='postcode'&&record[key]===undefined))&&['Home','Office'].includes(record['label'] as string);
 }
 export function isSavedAddresses(value:unknown):value is SavedAddress[] {
- return Array.isArray(value)&&value.every(a=>isAddress(a)&&typeof a.id==='string'&&typeof a.isDefault==='boolean')&&(value.length===0||value.filter(a=>a.isDefault).length===1);
+ return Array.isArray(value)&&value.every(a=>{
+  if(!isAddress(a))return false;
+  const record=a as unknown as Record<string,unknown>;
+  return typeof record['id']==='string'&&typeof record['isDefault']==='boolean';
+ })&&(value.length===0||value.filter((item:SavedAddress)=>item.isDefault).length===1);
 }
 export function isOrders(value:unknown):value is Order[] {return Array.isArray(value)&&value.every(o=>o&&typeof o.id==='string'&&typeof o.date==='string'&&isAddress(o.address)&&isCart(o.products)&&o.payment in paymentNames&&Number.isFinite(o.total));}
 export function normalizeAddress(address:Address):Address {return {...blankAddress,...address};}
+export function setDefaultAddress(addresses:SavedAddress[],id:string):SavedAddress[] {
+ return addresses.map(address=>({...address,isDefault:address.id===id}));
+}
+export function removeSavedAddress(addresses:SavedAddress[],id:string,selectedId:string|null) {
+ const removed=addresses.find(address=>address.id===id);
+ let remaining=addresses.filter(address=>address.id!==id);
+ if(removed?.isDefault&&remaining.length>0)remaining=remaining.map((address,index)=>({...address,isDefault:index===0}));
+ const nextSelected=selectedId===id?(remaining.find(address=>address.isDefault)??remaining[0])?.id??null:selectedId;
+ return {addresses:remaining,selectedAddressId:nextSelected};
+}
+export function snapshotAddress(address:Address):Address {return {...address};}
