@@ -38,10 +38,10 @@ export const deliveryChargeConfig = {
  unavailableDistricts: ['Bandarban','Rangamati','Khagrachhari'] as string[],
 };
 export function delivery(address: Pick<Address,'division'|'district'>) {
- if (!divisions.includes(address.division) || !districtsFor(address.division).includes(address.district)) return {fee:0,available:false,estimate:'Select a valid district to see the delivery estimate.',region:'Sample delivery rates only'};
- if (deliveryChargeConfig.unavailableDistricts.includes(address.district)) return {fee:0,available:false,estimate:'Delivery is not available in this sample zone.',region:'This address is outside the configured sample coverage'};
+ if (!divisions.includes(address.division) || !districtsFor(address.division).includes(address.district)) return {fee:0,available:false,unavailable:false,estimate:'Select a valid district to see the delivery estimate.',region:'Sample delivery rates only'};
+ if (deliveryChargeConfig.unavailableDistricts.includes(address.district)) return {fee:0,available:false,unavailable:true,estimate:'Delivery is not available in this sample zone.',region:'This address is outside the configured sample coverage'};
  const fee=address.division==='Dhaka'?(address.district==='Dhaka'?deliveryChargeConfig.dhakaCity:deliveryChargeConfig.dhakaDivision):deliveryChargeConfig.otherDivisions;
- return {fee,available:true,estimate:address.division==='Dhaka'?'Estimated delivery in 2–3 business days':'Estimated delivery in 3–7 business days',region:'Illustrative sample rate · not an actual Sholok delivery price'};
+ return {fee,available:true,unavailable:false,estimate:address.division==='Dhaka'?'Estimated delivery in 2–3 business days':'Estimated delivery in 3–7 business days',region:'Illustrative sample rate · not an actual Sholok delivery price'};
 }
 export const clampQuantity = (quantity:number) => Math.min(20,Math.max(1,Math.trunc(quantity)||1));
 export function totals(cart:Product[], address:Pick<Address,'division'|'district'>, coupon:Coupon) {
